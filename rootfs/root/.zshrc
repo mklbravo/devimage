@@ -12,5 +12,9 @@ plugins=(
 
 source $ZSH/oh-my-zsh.sh
 
+if [[ -x /usr/local/bin/mise ]]; then
+    eval "$(/usr/local/bin/mise activate zsh)"
+fi
+
 eval "$(starship init zsh)"
 
