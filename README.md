@@ -4,13 +4,13 @@ A flexible Docker development container image that provides a consistent develop
 
 ## Building
 
-The development image uses Debian 13 as its base. To build it locally, pass the desired image tag:
+The development image uses Debian 13 as its base. To build it locally:
 
 ```bash
-make build TAG=debian-13
+make build
 ```
 
-`make build-debian-13` is a shortcut for the same command.
+This produces `ghcr.io/mklbravo/devimage:dev` locally. CI manages the tags for published images. Builds reuse cached layers by default; pass `NO_CACHE=1` to rebuild without them.
 
 ### What Gets Installed
 
