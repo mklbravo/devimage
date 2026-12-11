@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM debian:13
+FROM debian:13.8
 
 ARG TARGETARCH
 

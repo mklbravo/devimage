@@ -9,3 +9,17 @@ updates:
       - "dependency"
     schedule:
       interval: "daily"
+
+  - package-ecosystem: "docker"
+    directory: "/"
+    commit-message:
+      prefix: "chore(docker-deps): "
+    labels:
+      - "dependency"
+    schedule:
+      interval: "weekly"
+    allow:
+      - dependency-name: "debian"
+    ignore:
+      - dependency-name: "debian"
+        update-types: ["version-update:semver-major"]
