@@ -1,6 +1,4 @@
-ARG FROM_IMAGE=debian:12
-
-FROM ${FROM_IMAGE}
+FROM debian:13
 
 ARG TARGETARCH
 

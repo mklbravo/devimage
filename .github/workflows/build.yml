@@ -55,8 +55,6 @@ jobs:
       - name: "Build Docker image"
         uses: "docker/build-push-action@v7.4.0"
         with:
-          build-args: |
-            FROM_IMAGE=debian:13
           context: "."
           labels: ${{ steps.meta.outputs.labels }}
           platforms: linux/amd64,linux/arm64

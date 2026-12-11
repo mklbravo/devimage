@@ -4,31 +4,13 @@ A flexible Docker development container image that provides a consistent develop
 
 ## Building
 
-The project uses a single, parametrized `build` target in the Makefile to support multiple base images. This allows you to create development images for different programming languages and environments.
-
-### Build Command
+The development image uses Debian 13 as its base. To build it locally, pass the desired image tag:
 
 ```bash
-make build FROM_IMAGE="<base-image>" TAG="<tag-name>"
+make build TAG=debian-13
 ```
 
-### Parameters
-
-- `FROM_IMAGE` - The base Docker image to build from (required)
-- `TAG` - The tag name for the resulting image (required)
-
-### Examples
-
-```bash
-# Build Debian 12 base image
-make build FROM_IMAGE="debian:13" TAG="debian-13"
-
-# Build Go 1.25 development image
-make build FROM_IMAGE="golang:1.25-trixie" TAG="go-1.25"
-
-# Build PHP 8.3 development image
-make build FROM_IMAGE="php:8.3-fpm-trixie" TAG="php-8.3"
-```
+`make build-debian-13` is a shortcut for the same command.
 
 ### What Gets Installed
 
