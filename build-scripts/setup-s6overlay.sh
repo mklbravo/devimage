@@ -1,21 +1,18 @@
 #!/bin/sh
 
-# POSIX dot notation sources the file into this shell, making its functions available here.
-. /build-scripts/lib/architecture.sh
-
 echo "Setting-Up s6-overlay..."
-
-echo "Installing required packages..."
-/build-scripts/package-manager.sh install \
-  ca-certificates \
-  curl \
-  tar \
-  xz-utils
 
 S6_OVERLAY_VERSION=3.1.6.0
 
 echo "Determining s6-overlay architecture..."
-S6_ARCH=$(get_architecture s6)
+case "${TARGETARCH:?TARGETARCH must be set by Docker BuildKit}" in
+  amd64) S6_ARCH=x86_64 ;;
+  arm64) S6_ARCH=aarch64 ;;
+  *)
+    echo "Unsupported target architecture '$TARGETARCH' for s6-overlay" >&2
+    exit 1
+    ;;
+esac
 echo "Determined s6-overlay architecture: $S6_ARCH"
 
 # See: https://github.com/just-containers/s6-overlay#installation

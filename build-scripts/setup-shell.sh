@@ -3,14 +3,6 @@
 
 echo "Setting-Up shell..."
 
-echo "Installing required packages..."
-/build-scripts/package-manager.sh install \
-  curl \
-  git \
-  tmux \
-  tmuxinator \
-  zsh
-
 # See: https://ohmyz.sh/#install
 echo "Installing Oh My Zsh..."
 sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended --keep-zshrc
