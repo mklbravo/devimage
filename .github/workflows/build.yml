@@ -4,8 +4,11 @@ name: "Build"
 # https://docs.github.com/en/actions/using-workflows/triggering-a-workflow
 on:
   # https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#push
+  pull_request: {}
   push:
     branches:
+      - main
+    tags:
       - "**"
   # https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#schedule
   schedule:
@@ -21,6 +24,9 @@ env:
 jobs:
   docker-image:
     name: "Docker Image"
+    if: ${{ !github.event.deleted && (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main') }}
+    env:
+      PUBLISH_IMAGE: ${{ github.ref == 'refs/heads/main' || (github.event_name == 'push' && github.ref_type == 'tag') }}
 
     permissions:
       contents: "read"
@@ -29,8 +35,20 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: "Validate release image tag"
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          if [[ "$RELEASE_TAG" == edge || ! "$RELEASE_TAG" =~ ^[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,127}$ ]]; then
+            printf '%s\n' 'The Git tag must be a valid Docker tag other than edge.' >&2
+            exit 1
+          fi
+
       - name: "Checkout Repository"
         uses: "actions/checkout@v7"
+        with:
+          persist-credentials: false
 
       - name: "Set up QEMU"
         uses: docker/setup-qemu-action@v4
@@ -40,7 +58,7 @@ jobs:
 
       - name: "Log in to the Container registry"
         uses: "docker/login-action@v4.8.0"
-        if: github.ref == 'refs/heads/main'
+        if: env.PUBLISH_IMAGE == 'true'
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
@@ -51,6 +69,11 @@ jobs:
         uses: "docker/metadata-action@v6.2.0"
         with:
           images: "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}"
+          flavor: latest=false
+          tags: |
+            type=ref,event=pr
+            type=raw,value=edge,enable=${{ github.ref == 'refs/heads/main' }}
+            type=ref,event=tag
 
       - name: "Build Docker image"
         uses: "docker/build-push-action@v7.4.0"
@@ -58,7 +81,20 @@ jobs:
           context: "."
           labels: ${{ steps.meta.outputs.labels }}
           platforms: linux/amd64,linux/arm64
-          push: ${{ github.ref == 'refs/heads/main' }}
-          tags: |
-            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:debian-13
-            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+          push: ${{ env.PUBLISH_IMAGE }}
+          tags: ${{ steps.meta.outputs.tags }}
+
+  release:
+    name: "GitHub Release"
+    needs: docker-image
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Create release"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_PROMPT_DISABLED: "1"
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes

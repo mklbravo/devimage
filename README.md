@@ -10,7 +10,13 @@ The development image uses Debian 13 as its base. To build it locally:
 make build
 ```
 
-This produces `ghcr.io/mklbravo/devimage:dev` locally. CI manages the tags for published images. Builds reuse cached layers by default; pass `NO_CACHE=1` to rebuild without them.
+This produces `ghcr.io/mklbravo/devimage:dev` locally. Builds reuse cached layers by default; pass `NO_CACHE=1` to rebuild without them.
+
+### Published Images
+
+- Pull requests build the image without publishing it.
+- Builds from `main` publish `ghcr.io/mklbravo/devimage:edge`.
+- Pushing a Git tag such as `0.2.0` publishes `ghcr.io/mklbravo/devimage:0.2.0`, then creates a GitHub Release if the image push succeeds. The Git tag must be a valid Docker tag; `edge` is reserved for `main`.
 
 ### What Gets Installed
 
@@ -29,7 +35,7 @@ All images include:
 You can customize the Neovim language servers installed by setting the `NVIM_LANGUAGES` environment variable:
 
 ```bash
-docker run -e NVIM_LANGUAGES="python,rust,go" ghcr.io/mklbravo/devimage:debian-13
+docker run -e NVIM_LANGUAGES="python,rust,go" ghcr.io/mklbravo/devimage:edge
 ```
 
 Multiple languages should be comma-separated without spaces.
@@ -72,5 +78,5 @@ With `docker run`, use the same mount and variable, e.g.:
 docker run \
   -v /run/host-services/ssh-auth.sock:/run/ssh-agent.sock \
   -e SSH_AUTH_SOCK=/run/ssh-agent.sock \
-  ghcr.io/mklbravo/devimage:debian-13
+  ghcr.io/mklbravo/devimage:edge
 ```
