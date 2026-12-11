@@ -1,0 +1,29 @@
+name: "Release"
+
+on:
+  push:
+    tags:
+      - "**"
+
+jobs:
+  docker-image:
+    name: "Publish Versioned Image"
+    if: ${{ !github.event.deleted }}
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/build.yml
+
+  release:
+    name: "GitHub Release"
+    needs: docker-image
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Create release"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_PROMPT_DISABLED: "1"
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
