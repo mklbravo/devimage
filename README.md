@@ -14,9 +14,11 @@ This produces `ghcr.io/mklbravo/devimage:dev` locally. Builds reuse cached layer
 
 ### Published Images
 
-- Pull requests build the image without publishing it.
-- Builds from `main` publish `ghcr.io/mklbravo/devimage:edge`.
-- Pushing a Git tag such as `0.2.0` publishes `ghcr.io/mklbravo/devimage:0.2.0`, then creates a GitHub Release if the image push succeeds. The Git tag must be a valid Docker tag; `edge` is reserved for `main`.
+- Pull requests build `linux/amd64` without publishing an image.
+- Builds from `main` publish `ghcr.io/mklbravo/devimage:edge` for `linux/amd64` and `linux/arm64`.
+- Pushing a Git tag such as `0.2.0` publishes both architectures under `ghcr.io/mklbravo/devimage:0.2.0`, then creates a GitHub Release if the image push succeeds. The Git tag must be a valid Docker tag; `edge` is reserved for `main`.
+
+CI reuses the Buildx cache saved by `main`. The weekly build pulls a fresh base image and rebuilds without the cache before refreshing it.
 
 ### What Gets Installed
 
