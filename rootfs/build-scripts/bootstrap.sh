@@ -22,6 +22,7 @@ executeBuildScript "setup-lazygit"
 executeBuildScript "setup-ssh"
 executeBuildScript "setup-github-cli"
 executeBuildScript "setup-uv"
+executeBuildScript "setup-mise"
 
 # Clean Up
 apt-get clean
