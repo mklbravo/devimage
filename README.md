@@ -4,31 +4,21 @@ A flexible Docker development container image that provides a consistent develop
 
 ## Building
 
-The project uses a single, parametrized `build` target in the Makefile to support multiple base images. This allows you to create development images for different programming languages and environments.
-
-### Build Command
+The development image uses Debian 13 as its base. To build it locally:
 
 ```bash
-make build FROM_IMAGE="<base-image>" TAG="<tag-name>"
+make build
 ```
 
-### Parameters
+This produces `ghcr.io/mklbravo/devimage:dev` locally. Builds reuse cached layers by default; pass `NO_CACHE=1` to rebuild without them.
 
-- `FROM_IMAGE` - The base Docker image to build from (required)
-- `TAG` - The tag name for the resulting image (required)
+### Published Images
 
-### Examples
+- Pull requests build `linux/amd64` without publishing an image.
+- Builds from `main` publish `ghcr.io/mklbravo/devimage:edge` for `linux/amd64` and `linux/arm64`.
+- Pushing a Git tag such as `0.2.0` publishes both architectures under `ghcr.io/mklbravo/devimage:0.2.0`, then creates a GitHub Release if the image push succeeds. The Git tag must be a valid Docker tag; `edge` is reserved for `main`.
 
-```bash
-# Build Debian 12 base image
-make build FROM_IMAGE="debian:13" TAG="debian-13"
-
-# Build Go 1.25 development image
-make build FROM_IMAGE="golang:1.25-trixie" TAG="go-1.25"
-
-# Build PHP 8.3 development image
-make build FROM_IMAGE="php:8.3-fpm-trixie" TAG="php-8.3"
-```
+CI reuses the Buildx cache saved by `main`. The weekly build pulls a fresh base image and rebuilds without the cache before refreshing it.
 
 ### What Gets Installed
 
@@ -47,7 +37,7 @@ All images include:
 You can customize the Neovim language servers installed by setting the `NVIM_LANGUAGES` environment variable:
 
 ```bash
-docker run -e NVIM_LANGUAGES="python,rust,go" ghcr.io/mklbravo/devimage:debian-13
+docker run -e NVIM_LANGUAGES="python,rust,go" ghcr.io/mklbravo/devimage:edge
 ```
 
 Multiple languages should be comma-separated without spaces.
@@ -90,5 +80,5 @@ With `docker run`, use the same mount and variable, e.g.:
 docker run \
   -v /run/host-services/ssh-auth.sock:/run/ssh-agent.sock \
   -e SSH_AUTH_SOCK=/run/ssh-agent.sock \
-  ghcr.io/mklbravo/devimage:debian-13
+  ghcr.io/mklbravo/devimage:edge
 ```

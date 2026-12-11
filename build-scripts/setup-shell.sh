@@ -3,14 +3,6 @@
 
 echo "Setting-Up shell..."
 
-echo "Installing required packages..."
-/build-scripts/package-manager.sh install \
-  curl \
-  git \
-  tmux \
-  tmuxinator \
-  zsh
-
 # See: https://ohmyz.sh/#install
 echo "Installing Oh My Zsh..."
 sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended --keep-zshrc
@@ -37,3 +29,8 @@ git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
 echo "Install Fuzzy Finder..."
 git clone --depth 1 https://github.com/junegunn/fzf.git ~/.fzf
 ~/.fzf/install --all --no-bash --no-fish
+
+# Oh My Zsh ignores completions in group- or world-writable directories.
+completions_dir="$HOME/.oh-my-zsh/cache/completions"
+mkdir -p "$completions_dir"
+chmod go-w "$completions_dir"

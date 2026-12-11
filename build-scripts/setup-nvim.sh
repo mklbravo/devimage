@@ -1,22 +1,17 @@
 #!/bin/sh
 
-# POSIX dot notation sources the file into this shell, making its functions available here.
-. /build-scripts/lib/architecture.sh
-
 echo "Setting-Up Neovim..."
-
-echo "Installing required packages..."
-/build-scripts/package-manager.sh install \
-  build-essential \
-  git \
-  python3 \
-  python3-venv \
-  ripgrep \
-  tree-sitter-cli
 
 echo "Checking system architecture..."
 UNAME_OUT="$(uname)"
-ARCH="$(get_architecture neovim)"
+case "${TARGETARCH:?TARGETARCH must be set by Docker BuildKit}" in
+  amd64) ARCH=x86_64 ;;
+  arm64) ARCH=arm64 ;;
+  *)
+    echo "Unsupported target architecture '$TARGETARCH' for Neovim" >&2
+    exit 1
+    ;;
+esac
 
 case "$UNAME_OUT" in
 Darwin)
