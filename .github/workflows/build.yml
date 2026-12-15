@@ -39,8 +39,8 @@ jobs:
         env:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          if [[ "$RELEASE_TAG" == edge || ! "$RELEASE_TAG" =~ ^[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,127}$ ]]; then
-            printf '%s\n' 'The Git tag must be a valid Docker tag other than edge.' >&2
+          if [[ "$RELEASE_TAG" == edge || "$RELEASE_TAG" == latest || ! "$RELEASE_TAG" =~ ^[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,127}$ ]]; then
+            printf '%s\n' 'The Git tag must be a valid Docker tag other than edge or latest.' >&2
             exit 1
           fi
 
@@ -71,7 +71,7 @@ jobs:
         uses: "docker/metadata-action@v6.2.0"
         with:
           images: "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}"
-          flavor: latest=false
+          flavor: latest=${{ github.event_name == 'push' && github.ref_type == 'tag' }}
           tags: |
             type=ref,event=pr
             type=raw,value=edge,enable=${{ github.ref == 'refs/heads/main' }}
